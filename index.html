@@ -1,0 +1,1637 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Converts Better — Project 1: Onboarding Process/Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-hover: #192540;
+      --card-done: #0d1424;
+      --panel: #0f172a;
+      --border: #26334d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-brand {
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; font-size: 13px; }
+    .input-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    select, input[type="text"], input[type="date"], textarea {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    select, .topbar input[type="text"], .topbar input[type="date"] { font-weight: 600; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--blue); }
+    .clock-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { border-color: var(--blue); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-green { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-amber { background: var(--amber-bg); border-color: rgba(245, 158, 11, 0.55); color: #fbbf24; }
+    .btn-mgr { border-color: var(--blue); color: #60a5fa; background: var(--blue-bg); }
+
+    /* Manager Stage Stats Panel */
+    .mgr-panel {
+      background: var(--card);
+      border: 1px solid var(--blue);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mgr-panel.open { display: flex; }
+    .mgr-stats-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    @media (max-width: 900px) { .mgr-stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 520px) { .mgr-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-tile {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat-tile.has-clients { border-color: rgba(59, 130, 246, 0.65); }
+    .stat-num { font-size: 22px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .mgr-client-list { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .mgr-client-chip {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    }
+    .mgr-client-chip:hover { border-color: var(--blue); }
+
+    .clocks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 760px) { .clocks-grid { grid-template-columns: 1fr; } }
+    .clock-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .clock-box.amber { border-color: rgba(245, 158, 11, 0.55); background: var(--amber-bg); }
+    .clock-box.green { border-color: rgba(34, 197, 94, 0.55); background: var(--green-bg); }
+    .clock-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .clock-title { font-weight: 700; font-size: 13.5px; }
+    .clock-box.amber .clock-title { color: #fbbf24; }
+    .clock-box.green .clock-title { color: #4ade80; }
+
+    .digital-timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #090e1a;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+    }
+    .timer-amber { color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.6); }
+    .timer-green { color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.6); }
+
+    .legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 12px; color: var(--muted); padding: 0 2px;
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+    .window-span-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .flow-wrapper { display: flex; flex-direction: column; gap: 8px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    @media (max-width: 980px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) { .steps-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+    .step-card.dashed { border-style: dashed; }
+
+    .step-card.is-complete {
+      background: var(--card-done);
+      border-color: #1c263b;
+      opacity: 0.44;
+    }
+    .step-card.is-complete:hover { opacity: 0.72; }
+    .step-card.is-complete .step-title { text-decoration: line-through; color: var(--muted); }
+
+    .step-card.is-current {
+      background: #172544;
+      border: 2px solid #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.32), 0 8px 22px rgba(0, 0, 0, 0.45);
+      transform: translateY(-2px);
+    }
+    .step-card.is-upcoming { opacity: 0.78; }
+    .step-card.is-upcoming:hover { opacity: 1; background: var(--card-hover); }
+    .step-card.is-viewing:not(.is-current) {
+      outline: 2px solid var(--muted);
+      opacity: 0.92;
+    }
+
+    .badge-work-now {
+      background: #3b82f6;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.03em;
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+      50% { box-shadow: 0 0 0 5px rgba(59, 130, 246, 0); }
+    }
+    .badge-done { color: #4ade80; font-size: 11px; font-weight: 800; }
+    .badge-upcoming { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+    .step-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; gap: 4px; }
+    .step-title { font-size: 13px; font-weight: 700; line-height: 1.28; }
+    .step-when { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .step-foot {
+      margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .milestone-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+    .chip-amber { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+    .chip-blue { background: var(--blue-bg); color: #60a5fa; border: 1px solid rgba(59,130,246,0.45); }
+    .chip-green { background: var(--green-bg); color: #4ade80; border: 1px solid rgba(34,197,94,0.45); }
+
+    .detail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .detail-card.current-border { border-color: rgba(59, 130, 246, 0.7); }
+    .detail-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .role-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+    .role-current { background: var(--blue); color: #fff; }
+    .role-done { background: var(--green-bg); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.5); }
+    .role-upcoming { background: var(--panel); color: var(--muted); border: 1px solid var(--border); }
+
+    .detail-body { display: grid; grid-template-columns: 1.8fr 1fr; gap: 18px; }
+    @media (max-width: 760px) { .detail-body { grid-template-columns: 1fr; } }
+
+    .checklist-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 9px; padding: 7px 9px;
+      border-radius: 8px; cursor: pointer; font-size: 13.5px; transition: background 0.12s;
+    }
+    .check-row:hover { background: rgba(255,255,255,0.03); }
+    .check-row input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--green); flex-shrink: 0; cursor: pointer; }
+    .check-row.done span { text-decoration: line-through; color: var(--muted); }
+
+    .side-notes { display: flex; flex-direction: column; gap: 10px; }
+    .alert-box { border-radius: 10px; padding: 11px 12px; font-size: 13px; }
+    .alert-red { background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.45); }
+    .alert-amber { background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.45); }
+    .alert-label { font-weight: 700; margin-bottom: 3px; font-size: 12px; text-transform: uppercase; }
+    .alert-red .alert-label { color: #f87171; }
+    .alert-amber .alert-label { color: #fbbf24; }
+
+    /* ==============================================================
+       STEP 2 — CALL #1 & DATA COLLECTION SHEET (UNDER CURRENT SETUP)
+       ============================================================== */
+    .sheet-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .sheet-banner {
+      background: linear-gradient(90deg, rgba(59,130,246,0.18), rgba(34,197,94,0.12));
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sec-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sec-card.confirmed { border-color: rgba(34, 197, 94, 0.45); }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .sec-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .confirm-btn {
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .confirm-btn.is-yes {
+      background: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #4ade80;
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .form-grid-2 { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; }
+    .field-hint { font-size: 11.5px; color: var(--muted); margin-top: -2px; }
+    .field input[type="text"], .field textarea {
+      width: 100%;
+      padding: 8px 11px;
+      font-size: 13px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+    }
+
+    .seg-toggle { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg-btn {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: #93c5fd;
+    }
+
+    .svc-list { display: flex; flex-direction: column; gap: 7px; }
+    .svc-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      flex-wrap: wrap;
+    }
+    .svc-rank {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: #60a5fa;
+      min-width: 28px;
+      text-align: center;
+    }
+    .svc-input {
+      flex: 1;
+      min-width: 160px;
+      border: none !important;
+      background: transparent !important;
+      padding: 4px 6px !important;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .aud-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      background: var(--green-bg);
+      color: #4ade80;
+    }
+    .aud-btn.existing-only {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--amber-bg);
+      color: #fbbf24;
+    }
+    .mini-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { color: var(--text); border-color: var(--blue); }
+
+    .abc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .guide-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .guide-title { font-weight: 700; color: #93c5fd; margin-bottom: 2px; font-size: 13px; }
+    .status-strip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rec-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .rec-tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rec-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .dropzone {
+      border: 2px dashed rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.06);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .dropzone:hover { background: rgba(59, 130, 246, 0.12); }
+
+    .sheet-footer {
+      background: var(--card);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toast-msg {
+      display: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4ade80;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+    .toast-msg.show { display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span class="pill-brand">Project 1 · Dashboard</span>
+        <h1>Onboarding Process &amp; 30-Day Care Dashboard</h1>
+      </div>
+      <div class="controls">
+        <div class="input-group">
+          <label for="client-select" style="font-weight:600;color:var(--muted);">Client:</label>
+          <select id="client-select" onchange="switchClient(this.value)"></select>
+          <button class="btn btn-primary" onclick="addNewClient()">+ Client</button>
+        </div>
+        <div class="input-group">
+          <label for="handover-date" style="font-weight:600;">Handover:</label>
+          <input id="handover-date" type="date" onchange="updateHandoverDate(this.value)" />
+        </div>
+        <div class="input-group">
+          <label for="closer-name" style="font-weight:600;color:var(--muted);">Closed by:</label>
+          <input id="closer-name" type="text" value="Jack" onchange="updateCloser(this.value)" style="width:92px;" />
+        </div>
+        <span id="day-counter-pill" class="clock-pill"></span>
+        <button class="btn btn-mgr" onclick="toggleManagerStats()">📊 Manager Stats</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Manager Stage Stats Panel -->
+    <div id="manager-panel" class="mgr-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <strong>📊 Manager View — Clients Sitting at Each Stage Right Now</strong>
+        <span id="mgr-total" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div id="mgr-stats-grid" class="mgr-stats-grid"></div>
+      <div id="mgr-client-list" class="mgr-client-list"></div>
+    </div>
+
+    <div class="clocks-grid">
+      <div class="clock-box amber">
+        <div class="clock-head">
+          <span class="clock-title">CLOCK 1 · 30-Day Refund Countdown</span>
+          <span id="faux-timer-1" class="digital-timer timer-amber">29d : 23h : 59m : 59s</span>
+        </div>
+        <div>
+          Ticking down from <strong>Step 1 (Sales Handover)</strong> all the way through <strong>Step 6 (Day 30)</strong>. Every slow day waiting on Call #1, tax ID, or GoDaddy eats into this timer!
+        </div>
+      </div>
+
+      <div class="clock-box green">
+        <div class="clock-head">
+          <span class="clock-title">CLOCK 2 · 30-Day Monthly Billing Cycle</span>
+          <span id="faux-timer-2" class="digital-timer timer-green">30d : 00h : 00m : 00s ⏸</span>
+        </div>
+        <div>
+          Paused during build — this 30-day billing countdown starts <strong>ONLY when the Website Goes LIVE at Step 5</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-items">
+        <span><span class="dot" style="background:var(--blue);"></span><strong>On-boarder</strong></span>
+        <span><span class="dot" style="background:var(--amber);"></span>Behind the Scenes</span>
+        <span><span class="dot" style="background:var(--green);"></span>30-Day Care (On-boarder)</span>
+        <span>· <em>Boxes grey out ONLY when 100% of their checkboxes are ticked</em></span>
+      </div>
+      <span id="overall-progress"></span>
+    </div>
+
+    <div class="flow-wrapper">
+      <div class="window-span-bar">
+        <span>◄── Day 0 (Sales Handover)</span>
+        <span style="text-align:center;">⏱ ALL 6 STEPS HAPPEN INSIDE THE 30-DAY REFUND WINDOW</span>
+        <span>Day 30 (Support Handoff) ──►</span>
+      </div>
+      <div id="pipeline-row" class="steps-grid"></div>
+    </div>
+
+    <div id="detail-panel" class="detail-card"></div>
+
+    <!-- STEP 2 CALL / DATA COLLECTION SHEET (Appears underneath Step 2 setup) -->
+    <div id="step2-sheet-container"></div>
+  </div>
+
+  <input id="hidden-rec-upload" type="file" accept=".mp4,.mkv,.mov,.m4a,video/*,audio/*" style="display:none;" onchange="handleRecUpload(this)" />
+
+  <script>
+    const STEPS = [
+      {
+        num: "1",
+        when: "Sales Handover -> Call #1",
+        title: "Sales Handover & Pre-Check",
+        who: "On-boarder",
+        type: "onboarder",
+        milestoneChip: "⏱ Clock 1 Starts",
+        chipType: "amber",
+        checklist: [
+          "Check contract is signed & payment card is saved on file",
+          "Check client login page opens without errors",
+          "Check how many physical office locations they have"
+        ],
+        blocker: "Never start Call #1 without a signed contract + card on file.",
+        prepNext: "Have Chrome open and ready to paste welcome@convertsbetter.com in chat."
+      },
+      {
+        num: "2",
+        when: "Day 1 · Call #1",
+        title: "Info, Tax ID & Google Access",
+        who: "On-boarder",
+        type: "onboarder",
+        milestoneChip: "💳 $ Setup Fee + A2P",
+        chipType: "blue",
+        checklist: [
+          "Confirm services, safe public website prices (hide private discounts!) & target towns",
+          "Warn client to ignore the plain temporary texting-approval draft page",
+          "Upload photo/PDF of IRS Tax Letter (EIN) — triggers Setup Fee balance",
+          "Add us as Owner on Google Business (ALL locations!) & kick out old agencies",
+          "Add us to Google Search Console, ask who has GoDaddy login & book Call #2"
+        ],
+        blocker: "Step 2 CANNOT grey out if even 1 box (like EIN or a 2nd GBP location) is unticked!",
+        prepNext: "Complete the Call / Data Collection Sheet right below, click Save Edits, and click 'End meeting for all'."
+      },
+      {
+        num: "3",
+        when: "Days 1–5",
+        title: "Website Build & Texting Approval",
+        who: "Behind the Scenes",
+        type: "tech",
+        checklist: [
+          "Phone networks approve client's texting (takes 2–3 days; tell client 5–14 days)",
+          "Tech system + Rod (SEO) build & quality-check the new website",
+          "On-boarder confirms IRS Tax Letter is approved (or chases if missing)",
+          "On-boarder reminds client to bring their GoDaddy / domain login to Call #2"
+        ],
+        blocker: "Real website CANNOT go live until phone networks approve their texting registration.",
+        prepNext: "Before Call #2, check that Rod approved the site and check if texting is approved."
+      },
+      {
+        num: "4",
+        when: "End of Week 1 · Call #2",
+        title: "Show the New Website",
+        who: "On-boarder",
+        type: "onboarder",
+        checklist: [
+          "Confirm Rod approved the build & check if texting is approved",
+          "Show off the finished website & the 1-click Google Review button",
+          "Hold firm against custom redesigns — allow at most 1 small round (like colors)",
+          "Zero edits + texting approved? Go straight to Step 5 LIVE right now! Otherwise book Call #3"
+        ],
+        blocker: "Never allow endless design edits — 1 round max, then Call #3 is mandatory Go-Live.",
+        prepNext: "Make sure client has their GoDaddy / domain login + 2FA phone ready for Go-Live."
+      },
+      {
+        num: "5",
+        when: "Call #2 or Call #3",
+        title: "Go Live (Point Domain / DNS)",
+        who: "On-boarder + Tech",
+        type: "onboarder",
+        milestoneChip: "⏱ Clock 2 ($ Monthly)",
+        chipType: "green",
+        checklist: [
+          "Reassure client their business email will NOT break when switching",
+          "Help client click the 1-button domain connect (or screen-share GoDaddy login)",
+          "Confirm website is live, instant texts are on & Monthly Billing started"
+        ],
+        blocker: "Client doesn't know who owns their GoDaddy login ('my nephew / old agency set it up').",
+        prepNext: "Celebrate launch and move client into active 30-Day Care in Portal Chat."
+      },
+      {
+        num: "6",
+        when: "Days 10–30",
+        title: "Active 30-Day Care -> Handoff",
+        who: "On-boarder -> Support",
+        type: "handoff",
+        milestoneChip: "✓ Day 30 -> Support",
+        chipType: "green",
+        checklist: [
+          "Make regular scheduled check-ins in Portal Chat so the client feels looked after",
+          "Send clear progress updates (pages indexed on Google, map rankings & directories going up)",
+          "Point out new Google reviews being added & remind them to tap Request Review",
+          "Flag every incoming lead/call and get the client to actively acknowledge leads coming in",
+          "Send the 2 short 60s phone video scripts & hand off cleanly to Hailie's Support team on Day 30"
+        ],
+        blocker: "Silent clients who haven't noticed their new reviews or acknowledged incoming leads are a Day-30 refund risk.",
+        prepNext: "Once all boxes are ticked, Step 6 greys out and client moves to Completed!"
+      }
+    ];
+
+    function makeDefaultSheet(bizName, overrides) {
+      const base = {
+        secConfirmed: { s1: true, s2: true, s3: true, s5: true, s6: true },
+        addrDisplay: "show", // "show" | "hide"
+        exactName: bizName || "",
+        domains: "",
+        streetAddr: "",
+        phoneHours: "",
+        photoMobile: "",
+        cities: "",
+        storyCreds: "",
+        neverMention: "",
+        capacityGoal: "",
+        services: [
+          { name: "", audience: "new" },
+          { name: "", audience: "new" },
+          { name: "", audience: "new" },
+          { name: "", audience: "new" },
+          { name: "", audience: "new" },
+          { name: "", audience: "new" }
+        ],
+        customerMix: "Residential / Local Customers",
+        firstTimeSpecial: "",
+        pricesMinimums: "",
+        pricesFollowUpLater: false,
+        popularAddons: "",
+        privatePricingInternal: "",
+        bookingSoftware: "",
+        extraNotes: "",
+        gbpInviteReceived: true,
+        detectedDomainInfo: "Registrar: GoDaddy.com, LLC · DNS: ns33.domaincontrol.com, ns34.domaincontrol.com · Email: Protected",
+        abcChecks: { gbp: true, gsc: true, portal: true },
+        wrapVideoExplained: true,
+        internalWrapNotes: "",
+        recSlot: "call1",
+        recordings: {
+          call1: [],
+          call2: [],
+          call3: [],
+          call0: []
+        },
+        lastSavedAt: "2026-12-06 16:30 UTC"
+      };
+      return Object.assign(base, overrides || {});
+    }
+
+    const DEFAULT_CLIENTS = [
+      {
+        id: "bright-day",
+        name: "Bright Day Orthodontics",
+        closer: "Jack",
+        handoverDate: "2026-11-23",
+        ticks: { "0-0": true, "0-1": true, "0-2": true, "1-0": true, "1-1": true, "1-2": true, "1-4": true },
+        sheet: makeDefaultSheet("Bright Day Orthodontics", {
+          secConfirmed: { s1: true, s2: true, s3: true, s5: false, s6: false },
+          domains: "brightdayortho.com",
+          streetAddr: "Location #1 Main Clinic + Location #2 Satellite Office",
+          phoneHours: "(555) 234-8890 · Mon–Fri 8am–5pm",
+          photoMobile: "(555) 234-9901",
+          cities: "Primary City (#1) + 6 surrounding suburbs",
+          storyCreds: "Board-certified orthodontist, family-friendly practice.",
+          neverMention: "Do not advertise Medicaid / state insurance plans we do not accept.",
+          capacityGoal: "High-margin Invisalign & full braces starts",
+          services: [
+            { name: "Invisalign Clear Aligners", audience: "new" },
+            { name: "Adult & Teen Braces", audience: "new" },
+            { name: "Early Pediatric Orthodontics (Phase 1)", audience: "new" },
+            { name: "Surgical / Complex Bite Correction", audience: "new" },
+            { name: "Retainer Replacement", audience: "existing" },
+            { name: "Whitening Add-On", audience: "existing" }
+          ],
+          customerMix: "Families, Teens & Adults",
+          firstTimeSpecial: "Free Orthodontic Exam & 3D Smile Scan",
+          pricesMinimums: "Monthly payment plans starting from $149/mo",
+          privatePricingInternal: "Keep sibling/family 10% courtesy discount internal only",
+          bookingSoftware: "https://brightdayortho.com/schedule",
+          gbpInviteReceived: false,
+          abcChecks: { gbp: false, gsc: true, portal: true },
+          wrapVideoExplained: true,
+          internalWrapNotes: "1 GBP location added; still waiting on 2nd satellite location Owner invite.",
+          recordings: {
+            call1: ["2026-11-23_Onboarding_Call_Bright_Day.mp4"],
+            call2: [],
+            call3: [],
+            call0: []
+          }
+        })
+      },
+      {
+        id: "think-ollin",
+        name: "Think Ollin Bodywork",
+        closer: "Jack",
+        handoverDate: "2026-12-01",
+        ticks: { "0-0": true, "0-1": true, "0-2": true, "1-0": true, "1-1": true, "1-2": true, "1-3": true, "1-4": true, "2-2": true },
+        sheet: makeDefaultSheet("Think Ollin Bodywork", {
+          domains: "thinkollinbodywork.com",
+          streetAddr: "Studio Street Address Displayed Publicly",
+          services: [
+            { name: "Deep Tissue & Structural Bodywork", audience: "new" },
+            { name: "Sports Recovery & Mobility Therapy", audience: "new" },
+            { name: "Myofascial Release", audience: "new" },
+            { name: "Neck, Shoulder & Back Pain Relief", audience: "new" },
+            { name: "90-Minute Full Restoration Session", audience: "new" },
+            { name: "VIP Maintenance Membership", audience: "existing" }
+          ],
+          pricesFollowUpLater: true,
+          recordings: {
+            call1: ["2026-12-01 19-59-16 - Google Meet.mp4"],
+            call2: [],
+            call3: [],
+            call0: []
+          },
+          lastSavedAt: "2026-12-01T21:34:00Z"
+        })
+      },
+      {
+        id: "ray-drury",
+        name: "Upper Cervical (Ray Drury)",
+        closer: "Jack",
+        handoverDate: "2026-11-17",
+        ticks: { "0-0": true, "0-1": true, "0-2": true, "1-0": true, "1-1": true, "1-2": true, "1-3": true, "1-4": true, "2-0": true, "2-1": true, "2-2": true, "2-3": true },
+        sheet: makeDefaultSheet("Upper Cervical Spine Center", {
+          domains: "uppercervicalspinecenter.com",
+          neverMention: "Keep 20% paid-ad promo discount OFF public website.",
+          privatePricingInternal: "20% ad discount is phone-close / paid funnel only — never show on homepage.",
+          recordings: {
+            call1: ["2026-11-24_Ray_Drury_Onboarding.mp4"],
+            call2: [],
+            call3: [],
+            call0: ["2026-11-17 - ray drury 1.mp4", "2026-11-17 - ray drury 2.mp4"]
+          }
+        })
+      },
+      {
+        id: "spencer-auto",
+        name: "Spencer Automotive",
+        closer: "Jack",
+        handoverDate: "2026-12-04",
+        ticks: { "0-0": true },
+        sheet: makeDefaultSheet("Spencer Automotive", {
+          secConfirmed: { s1: false, s2: false, s3: false, s5: false, s6: false },
+          gbpInviteReceived: false,
+          abcChecks: { gbp: false, gsc: false, portal: false },
+          wrapVideoExplained: false
+        })
+      }
+    ];
+
+    const STORE_KEY = "cb_journey_map_v4";
+    let appState = loadState();
+    let viewingIdx = 0;
+    let showMgr = false;
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (raw && Array.isArray(raw.clients) && raw.clients.length > 0) {
+          raw.clients.forEach(c => { if (!c.sheet) c.sheet = makeDefaultSheet(c.name); });
+          return raw;
+        }
+      } catch (e) {}
+      return {
+        activeClientId: DEFAULT_CLIENTS[0].id,
+        clients: JSON.parse(JSON.stringify(DEFAULT_CLIENTS))
+      };
+    }
+
+    function persist() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function getClient(id) {
+      const c = appState.clients.find(cl => cl.id === (id || appState.activeClientId)) || appState.clients[0];
+      if (!c.sheet) c.sheet = makeDefaultSheet(c.name);
+      return c;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function isStepComplete(client, stepIdx) {
+      return STEPS[stepIdx].checklist.every((_, ci) => !!client.ticks[`${stepIdx}-${ci}`]);
+    }
+
+    function getCurrentStageIdx(client) {
+      for (let i = 0; i < STEPS.length; i++) {
+        if (!isStepComplete(client, i)) return i;
+      }
+      return STEPS.length;
+    }
+
+    function switchClient(id) {
+      appState.activeClientId = id;
+      const cur = getCurrentStageIdx(getClient());
+      viewingIdx = cur < STEPS.length ? cur : STEPS.length - 1;
+      persist();
+      render();
+    }
+
+    function addNewClient() {
+      const name = prompt("Enter new client / business name:");
+      if (!name || !name.trim()) return;
+      const id = "c-" + Date.now();
+      appState.clients.unshift({
+        id,
+        name: name.trim(),
+        closer: "Jack",
+        handoverDate: new Date().toISOString().slice(0, 10),
+        ticks: {},
+        sheet: makeDefaultSheet(name.trim(), {
+          secConfirmed: { s1: false, s2: false, s3: false, s5: false, s6: false },
+          gbpInviteReceived: false,
+          abcChecks: { gbp: false, gsc: false, portal: false },
+          wrapVideoExplained: false
+        })
+      });
+      switchClient(id);
+    }
+
+    function updateHandoverDate(val) { getClient().handoverDate = val; persist(); render(); }
+    function updateCloser(val) { getClient().closer = val; persist(); render(); }
+
+    function toggleManagerStats() {
+      showMgr = !showMgr;
+      document.getElementById("manager-panel").classList.toggle("open", showMgr);
+      render();
+    }
+
+    function selectStep(i) { viewingIdx = i; render(); }
+
+    function toggleTick(key) {
+      const c = getClient();
+      const prevCur = getCurrentStageIdx(c);
+      c.ticks[key] = !c.ticks[key];
+      const newCur = getCurrentStageIdx(c);
+      if (newCur !== prevCur && newCur < STEPS.length) {
+        viewingIdx = newCur;
+      }
+      persist();
+      render();
+    }
+
+    // ---- Sheet Interactive Handlers (No cursor-jumping on text inputs) ----
+    function setSheetVal(key, val) {
+      getClient().sheet[key] = val;
+      persist();
+    }
+
+    function setSvcName(idx, val) {
+      const s = getClient().sheet;
+      if (s.services[idx]) { s.services[idx].name = val; persist(); }
+    }
+
+    function toggleSvcAud(idx) {
+      const s = getClient().sheet;
+      if (!s.services[idx]) return;
+      s.services[idx].audience = s.services[idx].audience === "new" ? "existing" : "new";
+      persist();
+      renderStep2Sheet();
+    }
+
+    function moveSvc(idx, dir) {
+      const arr = getClient().sheet.services;
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      const tmp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = tmp;
+      persist();
+      renderStep2Sheet();
+    }
+
+    function removeSvc(idx) {
+      const arr = getClient().sheet.services;
+      if (arr.length <= 1) { arr[0].name = ""; } else { arr.splice(idx, 1); }
+      persist();
+      renderStep2Sheet();
+    }
+
+    function addSvc() {
+      getClient().sheet.services.push({ name: "", audience: "new" });
+      persist();
+      renderStep2Sheet();
+    }
+
+    function setAddrMode(mode) {
+      getClient().sheet.addrDisplay = mode;
+      persist();
+      renderStep2Sheet();
+    }
+
+    function toggleSecConfirm(secKey) {
+      const sc = getClient().sheet.secConfirmed;
+      sc[secKey] = !sc[secKey];
+      persist();
+      renderStep2Sheet();
+    }
+
+    function toggleAbcCheck(k) {
+      const abc = getClient().sheet.abcChecks;
+      abc[k] = !abc[k];
+      persist();
+      renderStep2Sheet();
+    }
+
+    function toggleGbpReceived() {
+      const s = getClient().sheet;
+      s.gbpInviteReceived = !s.gbpInviteReceived;
+      persist();
+      renderStep2Sheet();
+    }
+
+    function copyQuick(txt, btn) {
+      navigator.clipboard.writeText(txt);
+      const old = btn.textContent;
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+
+    function selectRecSlot(slot) {
+      getClient().sheet.recSlot = slot;
+      persist();
+      renderStep2Sheet();
+    }
+
+    function triggerRecUpload() {
+      document.getElementById("hidden-rec-upload").click();
+    }
+
+    function handleRecUpload(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const s = getClient().sheet;
+      const slot = s.recSlot || "call1";
+      s.recordings[slot] = s.recordings[slot] || [];
+      s.recordings[slot].push(file.name);
+      input.value = "";
+      persist();
+      renderStep2Sheet();
+    }
+
+    function ingestRecLink() {
+      const inp = document.getElementById("rec-link-input");
+      if (!inp || !inp.value.trim()) return;
+      const s = getClient().sheet;
+      const slot = s.recSlot || "call1";
+      s.recordings[slot] = s.recordings[slot] || [];
+      s.recordings[slot].push(inp.value.trim());
+      inp.value = "";
+      persist();
+      renderStep2Sheet();
+    }
+
+    function removeRecItem(slot, idx) {
+      const s = getClient().sheet;
+      if (s.recordings[slot]) s.recordings[slot].splice(idx, 1);
+      persist();
+      renderStep2Sheet();
+    }
+
+    function saveSheetEdits() {
+      const s = getClient().sheet;
+      s.lastSavedAt = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+      persist();
+      renderStep2Sheet();
+      showToast("✓ All Call & Data Collection Sheet edits saved!");
+    }
+
+    function sendUnfinishedForm() {
+      const c = getClient();
+      const followUpUrl = "https://clients.convertsbetter.com/?client=" + encodeURIComponent(c.id);
+      try { navigator.clipboard.writeText(followUpUrl); } catch (e) {}
+      showToast("📤 Unfinished follow-up form queued & client link copied!");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("sheet-toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => { el.classList.remove("show"); }, 3000);
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function tickTimers() {
+      const c = getClient();
+      const now = new Date();
+      const start = c.handoverDate ? new Date(c.handoverDate + "T09:00:00") : now;
+      const endMs = start.getTime() + 30 * 86400000;
+      const rem = Math.max(0, endMs - now.getTime());
+      const d = Math.floor(rem / 86400000);
+      const h = Math.floor((rem % 86400000) / 3600000);
+      const m = Math.floor((rem % 3600000) / 60000);
+      const s = Math.floor((rem % 60000) / 1000);
+      const el1 = document.getElementById("faux-timer-1");
+      if (el1) el1.textContent = `${pad(d)}d : ${pad(h)}h : ${pad(m)}m : ${pad(s)}s`;
+
+      const step5Done = isStepComplete(c, 4);
+      const el2 = document.getElementById("faux-timer-2");
+      if (el2) {
+        el2.textContent = step5Done
+          ? `29d : 23h : 59m : ${pad(s)}s ▶`
+          : `30d : 00h : 00m : 00s ⏸`;
+      }
+    }
+    setInterval(tickTimers, 1000);
+
+    function renderStep2Sheet() {
+      const container = document.getElementById("step2-sheet-container");
+      if (viewingIdx !== 1) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const c = getClient();
+      const sh = c.sheet;
+      const confKeys = ["s1", "s2", "s3", "s5", "s6"];
+      const confDone = confKeys.filter(k => !!sh.secConfirmed[k]).length;
+      const allConf = confDone === confKeys.length;
+      const slot = sh.recSlot || "call1";
+      const slotList = (sh.recordings && sh.recordings[slot]) ? sh.recordings[slot] : [];
+
+      const confBtn = (k) => `
+        <button class="confirm-btn ${sh.secConfirmed[k] ? "is-yes" : ""}" onclick="toggleSecConfirm('${k}')">
+          ${sh.secConfirmed[k] ? "✓ Confirmed" : "○ Mark Confirmed"}
+        </button>
+      `;
+
+      container.innerHTML = `
+        <div class="sheet-wrap">
+          <div class="sheet-banner">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:#f8fafc;">📋 Step 2 — Call #1 &amp; Client Data Collection Sheet (${esc(c.name)})</div>
+              <div style="font-size:12.5px;color:var(--muted);">Fill out live during Call #1 right underneath your Step 2 checklist — auto-saves per client.</div>
+            </div>
+            <span class="role-badge ${allConf ? "role-done" : "role-current"}">
+              ${allConf ? "✓ All 5 Core Sections Confirmed" : `${confDone} / 5 Sections Confirmed`}
+            </span>
+          </div>
+
+          <!-- SECTION 1: Business Details, Address & Target Areas -->
+          <div class="sec-card ${sh.secConfirmed.s1 ? "confirmed" : ""}">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">${sh.secConfirmed.s1 ? "<span style='color:#4ade80;'>✓</span>" : "<span>1</span>"} Business Details, Address &amp; Target Areas</div>
+                <div class="sec-sub">Confirming your public details so your new website and Google Maps match 1-to-1.</div>
+              </div>
+              ${confBtn("s1")}
+            </div>
+
+            <div class="field">
+              <label>Street Address Display on Google Maps &amp; Website</label>
+              <div class="field-hint">Show your storefront address publicly, or keep your street address hidden if you travel to customers.</div>
+              <div class="seg-toggle" style="margin-top:4px;">
+                <button class="seg-btn ${sh.addrDisplay === "show" ? "active" : ""}" onclick="setAddrMode('show')">Show Street Address Publicly (Shop / Office)</button>
+                <button class="seg-btn ${sh.addrDisplay === "hide" ? "active" : ""}" onclick="setAddrMode('hide')">Hide Street Address (Service-Area Business)</button>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Exact Business Name</label>
+                <input type="text" value="${esc(sh.exactName)}" oninput="setSheetVal('exactName', this.value)" placeholder="Exact legal / DBA business name..." />
+              </div>
+              <div class="field">
+                <label>Current Website &amp; Any Old Domains Owned</label>
+                <input type="text" value="${esc(sh.domains)}" oninput="setSheetVal('domains', this.value)" placeholder="e.g. yourcompany.com + any old domains..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Shop / Office Street Address(es) (or "Service-Area Only")</label>
+              <input type="text" value="${esc(sh.streetAddr)}" oninput="setSheetVal('streetAddr', this.value)" placeholder="Full street address(es) for every location, or 'Service-Area Only'..." />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Main Public Phone &amp; Weekly Hours</label>
+                <div class="field-hint">Your existing business phone stays untouched.</div>
+                <input type="text" value="${esc(sh.phoneHours)}" oninput="setSheetVal('phoneHours', this.value)" placeholder="e.g. (555) 123-4567 · Mon–Fri 8am–6pm" />
+              </div>
+              <div class="field">
+                <label>Best Mobile Number for Monthly Photo Text</label>
+                <div class="field-hint">Receives 1 quick text/month to reply with 3 real job photos.</div>
+                <input type="text" value="${esc(sh.photoMobile)}" oninput="setSheetVal('photoMobile', this.value)" placeholder="Owner / manager cell number..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Primary City (#1) + 5 to 8 Nearby Cities or Suburbs</label>
+              <div class="field-hint">Put your main city first, then surrounding towns within driving distance.</div>
+              <textarea rows="2" oninput="setSheetVal('cities', this.value)" placeholder="#1 Main City, Suburb 2, Suburb 3, Suburb 4, Suburb 5, Suburb 6...">${esc(sh.cities)}</textarea>
+            </div>
+          </div>
+
+          <!-- SECTION 2: Story, Credentials & Strict "Never Mention" Guardrails -->
+          <div class="sec-card ${sh.secConfirmed.s2 ? "confirmed" : ""}">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">${sh.secConfirmed.s2 ? "<span style='color:#4ade80;'>✓</span>" : "<span>2</span>"} Story, Credentials &amp; Strict "Never Mention" Guardrails</div>
+                <div class="sec-sub">Highlights your real expertise while filtering out unwanted inquiries.</div>
+              </div>
+              ${confBtn("s2")}
+            </div>
+
+            <div class="field">
+              <label>Years in Business, Story, Team &amp; Credentials</label>
+              <div class="field-hint">Year founded, certifications/licenses, warranty, awards, or origin story.</div>
+              <textarea rows="2" oninput="setSheetVal('storyCreds', this.value)" placeholder="Founded year, licenses, warranties, awards, team size...">${esc(sh.storyCreds)}</textarea>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Services, Outcalls, or Insurance Billing You Do NOT Offer</label>
+                <div class="field-hint">Anything we should never advertise (excluded work, cutoffs, or bad-fit jobs).</div>
+                <textarea rows="2" oninput="setSheetVal('neverMention', this.value)" placeholder="Never mention / excluded services or insurance...">${esc(sh.neverMention)}</textarea>
+              </div>
+              <div class="field">
+                <label>Capacity &amp; Lead-Filtering Goal (Optional)</label>
+                <div class="field-hint">Looking for maximum volume, or filtering for highest-margin jobs?</div>
+                <textarea rows="2" oninput="setSheetVal('capacityGoal', this.value)" placeholder="e.g. Maximum lead volume vs. high-ticket jobs only...">${esc(sh.capacityGoal)}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 3: Top Services, First-Time Special, Prices / Minimums & Booking Software -->
+          <div class="sec-card ${sh.secConfirmed.s3 ? "confirmed" : ""}">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">${sh.secConfirmed.s3 ? "<span style='color:#4ade80;'>✓</span>" : "<span>3</span>"} Top Services, First-Time Special, Prices / Minimums &amp; Booking Software</div>
+                <div class="sec-sub">Ordered #1 most profitable service first. Honest price ranges, diagnostic fees, or minimums help Google AI Overviews and ChatGPT recommend you accurately.</div>
+              </div>
+              ${confBtn("s3")}
+            </div>
+
+            <div class="field">
+              <label>What are your core services?</label>
+              <div class="field-hint">Order #1 highest-priority first. Toggle 'Existing Clients Only' on any service not open to cold leads.</div>
+              <div class="svc-list" style="margin-top:4px;">
+                ${sh.services.map((sv, idx) => `
+                  <div class="svc-row">
+                    <span class="svc-rank">#${idx + 1}</span>
+                    <input class="svc-input" type="text" value="${esc(sv.name)}" oninput="setSvcName(${idx}, this.value)" placeholder="Service #${idx + 1}..." />
+                    <button class="aud-btn ${sv.audience === "existing" ? "existing-only" : ""}" onclick="toggleSvcAud(${idx})">
+                      ${sv.audience === "existing" ? "Existing Clients Only" : "New Leads"}
+                    </button>
+                    <button class="mini-btn" onclick="moveSvc(${idx}, -1)" title="Move Up">↑</button>
+                    <button class="mini-btn" onclick="moveSvc(${idx}, 1)" title="Move Down">↓</button>
+                    <button class="mini-btn" onclick="removeSvc(${idx})" title="Remove">✕</button>
+                  </div>
+                `).join("")}
+              </div>
+              <div style="margin-top:6px;">
+                <button class="btn" onclick="addSvc()">+ Add Service</button>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Customer Mix (Residential vs. Commercial)</label>
+                <input type="text" value="${esc(sh.customerMix)}" oninput="setSheetVal('customerMix', this.value)" placeholder="e.g. 80% Residential / 20% Commercial" />
+              </div>
+              <div class="field">
+                <label>Do you offer any first-time client specials or introductory rates?</label>
+                <input type="text" value="${esc(sh.firstTimeSpecial)}" oninput="setSheetVal('firstTimeSpecial', this.value)" placeholder="Public first-time offer (if any)..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Service Prices, Diagnostic Fees, Ranges, or Minimums ($)</label>
+              <div class="field-hint">Exact prices, minimums, or diagnostic fees help Google AI Overviews and ChatGPT cite you directly.</div>
+              <textarea rows="2" oninput="setSheetVal('pricesMinimums', this.value)" placeholder="List public prices, starting minimums, or diagnostic fees...">${esc(sh.pricesMinimums)}</textarea>
+              <label class="check-row" style="padding:4px 2px;">
+                <input type="checkbox" ${sh.pricesFollowUpLater ? "checked" : ""} onchange="setSheetVal('pricesFollowUpLater', this.checked)" />
+                <span>Client will confirm exact prices or rate ranges on the follow-up sheet after our call</span>
+              </label>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Popular Add-Ons or Upgrades (Optional)</label>
+                <input type="text" value="${esc(sh.popularAddons)}" oninput="setSheetVal('popularAddons', this.value)" placeholder="Optional add-ons or upgrades..." />
+              </div>
+              <div class="field">
+                <label>Are there any private pricing tiers, package discounts, or VIP rates we should keep internal?</label>
+                <input type="text" value="${esc(sh.privatePricingInternal)}" oninput="setSheetVal('privatePricingInternal', this.value)" placeholder="Private offers NEVER shown on public website..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>What online booking link or client scheduling software do you use?</label>
+              <div class="field-hint">Public scheduling URL + software name (no logins or passwords needed).</div>
+              <input type="text" value="${esc(sh.bookingSoftware)}" oninput="setSheetVal('bookingSoftware', this.value)" placeholder="e.g. Calendly / JaneApp / Housecall Pro public booking URL..." />
+            </div>
+          </div>
+
+          <!-- SECTION 4: Anything Else You Want Our Team to Know? (Optional) -->
+          <div class="sec-card">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title"><span style="color:#60a5fa;">4</span> Anything Else You Want Our Team to Know? (Optional)</div>
+                <div class="sec-sub">Any extra context, seasonal priorities, or questions before our call.</div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Additional Notes or Special Requests (Optional)</label>
+              <div class="field-hint">Jot down anything else helpful for our team.</div>
+              <textarea rows="2" oninput="setSheetVal('extraNotes', this.value)" placeholder="Seasonal pushes, special notes, or context...">${esc(sh.extraNotes)}</textarea>
+            </div>
+          </div>
+
+          <!-- SECTION 5: Onboarder Walkthrough: Connect Profile & Portal (A -> B -> C) -->
+          <div class="sec-card ${sh.secConfirmed.s5 ? "confirmed" : ""}">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">${sh.secConfirmed.s5 ? "<span style='color:#4ade80;'>✓</span>" : "<span>5</span>"} Onboarder Walkthrough: Connect Profile &amp; Portal (A → B → C)</div>
+                <div class="sec-sub">Quick delegated access on screen share — zero personal passwords ever needed</div>
+              </div>
+              ${confBtn("s5")}
+            </div>
+
+            <div class="abc-bar">
+              <button class="btn" onclick="copyQuick('welcome@convertsbetter.com', this)">📋 A1 · Copy welcome@convertsbetter.com</button>
+              <a class="btn" href="https://mail.google.com/mail/u/?authuser=welcome@convertsbetter.com#search/invited+you+to+own+OR+manage+Business+Profile" target="_blank">📬 A2 · Check / Accept GBP Invite ↗</a>
+              <button class="btn ${sh.gbpInviteReceived ? "btn-green" : "btn-amber"}" onclick="toggleGbpReceived()">
+                ${sh.gbpInviteReceived ? "🟢 GBP Invite Received in welcome@!" : "⏳ Waiting on GBP Invite (Click when received)"}
+              </button>
+              <button class="btn" onclick="copyQuick('https://search.google.com/search-console', this)">📋 B · Copy Search Console Link</button>
+              <button class="btn" onclick="copyQuick('https://clients.convertsbetter.com', this)">📋 C · Copy Portal Link</button>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="guide-box">
+                <div class="guide-title">💻 ON COMPUTER (google.com)</div>
+                <div>Your business on Google → <strong>⋮ (Click 3 Dots)</strong></div>
+                <div>1. Click <strong>Business Profile settings</strong></div>
+                <div>2. Click <strong>People and access</strong> → <strong>＋ Add</strong></div>
+                <div>3. Paste <code>welcome@convertsbetter.com</code> → select <strong>Owner (or Manager)</strong> → <strong>Invite</strong></div>
+              </div>
+              <div class="guide-box">
+                <div class="guide-title">📱 ON PHONE (Google Maps App)</div>
+                <div>1. Open Google Maps app → tap <strong>Business</strong> icon (bottom right)</div>
+                <div>2. Tap <strong>⋮ (More / 3 dots)</strong> at top right → <strong>Business Profile settings</strong></div>
+                <div>3. Tap <strong>People and access</strong> → <strong>＋ Add</strong></div>
+                <div>4. Enter <code>welcome@convertsbetter.com</code> → <strong>Owner (or Manager)</strong> → <strong>Invite</strong></div>
+              </div>
+            </div>
+
+            <div class="status-strip">
+              <div style="font-weight:700;color:#93c5fd;">🖥️ Let's connect your profile in 3 quick steps (A → B → C):</div>
+              <div><strong>A · Google Business Profile (~90s):</strong> Invite <code>welcome@convertsbetter.com</code> on EVERY physical location &amp; remove old agencies.</div>
+              <div><strong>B · Google Search Console:</strong> If not set up yet, no action needed — we set it up automatically at launch. If already active: Settings → Users and permissions → Add user → <code>welcome@convertsbetter.com</code> (Full).</div>
+              <div><strong>C · Your Client Launch Portal:</strong> Bookmark <a href="https://clients.convertsbetter.com" target="_blank" style="color:#60a5fa;">https://clients.convertsbetter.com</a> (upload IRS EIN letter if needed + ready for Screen 2 Domain Connect).</div>
+              <div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--border);">
+                <label style="font-size:11.5px;color:var(--muted);font-weight:700;">🌐 Detected Current Domain Setup:</label>
+                <input type="text" value="${esc(sh.detectedDomainInfo)}" oninput="setSheetVal('detectedDomainInfo', this.value)" style="width:100%;margin-top:3px;" />
+              </div>
+              <div style="color:#4ade80;font-weight:600;font-size:12px;">✓ Client Agreement &amp; Payment Method verified on file.</div>
+            </div>
+
+            <div>
+              <label class="check-row ${sh.abcChecks.gbp ? "done" : ""}">
+                <input type="checkbox" ${sh.abcChecks.gbp ? "checked" : ""} onchange="toggleAbcCheck('gbp')" />
+                <span><strong>Invited welcome@convertsbetter.com on Google Business Profile (Owner or Manager)</strong> — Google Business Profile invite sent to welcome@convertsbetter.com.</span>
+              </label>
+              <label class="check-row ${sh.abcChecks.gsc ? "done" : ""}">
+                <input type="checkbox" ${sh.abcChecks.gsc ? "checked" : ""} onchange="toggleAbcCheck('gsc')" />
+                <span><strong>Checked Google Search Console (Shared to welcome@convertsbetter.com or Setting Up at Launch)</strong> — Shared existing Search Console or confirmed ConvertsBetter will set it up automatically at launch.</span>
+              </label>
+              <label class="check-row ${sh.abcChecks.portal ? "done" : ""}">
+                <input type="checkbox" ${sh.abcChecks.portal ? "checked" : ""} onchange="toggleAbcCheck('portal')" />
+                <span><strong>Bookmarked https://clients.convertsbetter.com (EIN / A2P Checked — Ready for Screen 2 Go-Live)</strong></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SECTION 6: Onboarder Wrap-Up: 2 Scripted ~60s Videos, Next Call & Internal Notes -->
+          <div class="sec-card ${sh.secConfirmed.s6 ? "confirmed" : ""}">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">${sh.secConfirmed.s6 ? "<span style='color:#4ade80;'>✓</span>" : "<span>6</span>"} Onboarder Wrap-Up: 2 Scripted ~60s Videos, Next Call &amp; Internal Notes</div>
+                <div class="sec-sub">Set expectations for scripted videos, schedule next week's Site Presentation call, and save internal notes</div>
+              </div>
+              ${confBtn("s6")}
+            </div>
+
+            <div class="alert-box alert-amber">
+              <div class="alert-label">📱 2 Quick ~60s Phone Videos (We Send You the Exact Word-for-Word Scripts After Research!)</div>
+              <div>No need to record anything yet! Once research finishes, we write and send your exact word-for-word scripts inside <a href="https://clients.convertsbetter.com" target="_blank" style="color:#fbbf24;font-weight:700;">https://clients.convertsbetter.com</a> so every word helps you rank on Google, YouTube, and ChatGPT. You will just read the 2 short ~60s scripts naturally on your phone — zero guesswork or editing needed!</div>
+            </div>
+
+            <label class="check-row ${sh.wrapVideoExplained ? "done" : ""}">
+              <input type="checkbox" ${sh.wrapVideoExplained ? "checked" : ""} onchange="setSheetVal('wrapVideoExplained', this.checked); renderStep2Sheet();" />
+              <span><strong>Explained 2 Scripted ~60s Phone Videos (We Send Exact Scripts After Research) + Scheduled Next Week's Site Presentation Call</strong></span>
+            </label>
+
+            <div class="field">
+              <label>Internal Onboarder Call Wrap-Up &amp; Action Items</label>
+              <div class="field-hint">Internal call wrap-up notes, next-call agreements, or team follow-ups (3-part note).</div>
+              <textarea rows="3" oninput="setSheetVal('internalWrapNotes', this.value)" placeholder="(1) Where we are · (2) Next step · (3) Why next call is booked...">${esc(sh.internalWrapNotes)}</textarea>
+            </div>
+          </div>
+
+          <!-- SECTION 7: 4-Call Recording & Loom Dropzone -->
+          <div class="sec-card">
+            <div class="sec-head">
+              <div>
+                <div class="sec-title">🎥 4-Call Recording &amp; Loom Dropzone (Onboarding · Show Our Work · Go-Live)</div>
+                <div class="sec-sub">Attach call recordings or Fathom/Loom links directly to each call slot.</div>
+              </div>
+            </div>
+
+            <div class="rec-tabs">
+              <button class="rec-tab ${slot === "call1" ? "active" : ""}" onclick="selectRecSlot('call1')">Call #1 · Onboarding Kickoff (${(sh.recordings.call1 || []).length})</button>
+              <button class="rec-tab ${slot === "call2" ? "active" : ""}" onclick="selectRecSlot('call2')">Call #2 · Show Our Work (+7d) (${(sh.recordings.call2 || []).length})</button>
+              <button class="rec-tab ${slot === "call3" ? "active" : ""}" onclick="selectRecSlot('call3')">Call #3 · Go-Live &amp; DNS (${(sh.recordings.call3 || []).length})</button>
+              <button class="rec-tab ${slot === "call0" ? "active" : ""}" onclick="selectRecSlot('call0')">Call #0 · Sales Call (Air-Gapped) (${(sh.recordings.call0 || []).length})</button>
+            </div>
+
+            <div class="dropzone" onclick="triggerRecUpload()">
+              <div style="font-size:14px;font-weight:700;color:#93c5fd;">🎥 Click to Upload Call Recording (.mp4, .mkv, .mov, .m4a · Up to 2 GB)</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">Chunked upload + verbatim transcript + automatic Client Vault sync</div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <input id="rec-link-input" type="text" placeholder="Or paste Fathom / Loom / Google Drive recording link..." style="flex:1;min-width:220px;" />
+              <button class="btn btn-primary" onclick="ingestRecLink()">⚡ Ingest Link Into Vault</button>
+            </div>
+
+            ${slotList.length > 0 ? `
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                ${slotList.map((r, ri) => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;">
+                    <span>🎬 <strong>${esc(r)}</strong></span>
+                    <button class="mini-btn" onclick="removeRecItem('${slot}', ${ri})">✕</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- BOTTOM COMPLETION BAR + 2 BUTTONS -->
+          <div class="sheet-footer">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="role-badge ${allConf ? "role-done" : "role-current"}">${allConf ? "ONBOARDING COMPLETED" : "ONBOARDING SHEET IN PROGRESS"}</span>
+                <span style="font-size:12px;color:var(--muted);font-family:monospace;">Last Saved: ${esc(sh.lastSavedAt || "Not saved yet")}</span>
+                <span id="sheet-toast" class="toast-msg"></span>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">
+                You can update any detail above and click <strong>Save Edits</strong> anytime.
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn btn-amber" onclick="sendUnfinishedForm()" style="padding:9px 14px;font-size:13px;">📤 Send Unfinished Form to Client</button>
+              <button class="btn btn-green" onclick="saveSheetEdits()" style="padding:9px 16px;font-size:13px;">💾 Save Edits</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const c = getClient();
+      const currentStage = getCurrentStageIdx(c);
+
+      document.getElementById("client-select").innerHTML = appState.clients.map(cl => {
+        const st = getCurrentStageIdx(cl);
+        const tag = st === STEPS.length ? "✓ Handed Off" : `Work: Step ${st + 1}`;
+        return `<option value="${cl.id}" ${cl.id === c.id ? "selected" : ""}>${esc(cl.name)} (${tag})</option>`;
+      }).join("");
+
+      document.getElementById("handover-date").value = c.handoverDate || "";
+      document.getElementById("closer-name").value = c.closer || "Jack";
+
+      const pill = document.getElementById("day-counter-pill");
+      if (c.handoverDate) {
+        const start = new Date(c.handoverDate + "T00:00:00");
+        const now = new Date(); now.setHours(0, 0, 0, 0);
+        const dayNum = Math.max(0, Math.floor((now - start) / 86400000));
+        const day30 = new Date(start.getTime() + 30 * 86400000);
+        const d30Str = day30.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        pill.textContent = `Day ${dayNum} of 30 (Ends ${d30Str})`;
+        if (dayNum >= 25) { pill.style.borderColor = "var(--red)"; pill.style.color = "#f87171"; }
+        else if (dayNum >= 14) { pill.style.borderColor = "var(--amber)"; pill.style.color = "#fbbf24"; }
+        else { pill.style.borderColor = "var(--green)"; pill.style.color = "#4ade80"; }
+      }
+      tickTimers();
+
+      let totalBoxes = 0, totalDone = 0;
+      STEPS.forEach((st, si) => st.checklist.forEach((_, ci) => {
+        totalBoxes++;
+        if (c.ticks[`${si}-${ci}`]) totalDone++;
+      }));
+      document.getElementById("overall-progress").textContent =
+        currentStage === STEPS.length
+          ? `✓ All ${totalBoxes}/${totalBoxes} items complete!`
+          : `Current Stage: Step ${currentStage + 1} · (${totalDone}/${totalBoxes} total ticked)`;
+
+      if (showMgr) {
+        const counts = [0, 0, 0, 0, 0, 0, 0];
+        appState.clients.forEach(cl => counts[getCurrentStageIdx(cl)]++);
+        document.getElementById("mgr-total").textContent = `${appState.clients.length} Total Clients Tracked`;
+        const labels = ["Step 1 · Pre-Check", "Step 2 · Call #1", "Step 3 · Build/A2P", "Step 4 · Call #2", "Step 5 · Go-Live", "Step 6 · 30d Care", "✓ Handed Off"];
+        document.getElementById("mgr-stats-grid").innerHTML = labels.map((lbl, i) => `
+          <div class="stat-tile ${counts[i] > 0 ? "has-clients" : ""}">
+            <div class="stat-num" style="color:${counts[i] > 0 ? (i === 6 ? "#4ade80" : "#60a5fa") : "var(--muted)"};">${counts[i]}</div>
+            <div class="stat-lbl">${lbl}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("mgr-client-list").innerHTML = appState.clients.map(cl => {
+          const st = getCurrentStageIdx(cl);
+          const lbl = st === STEPS.length ? "✓ Complete" : `▶ Step ${st + 1}: ${STEPS[st].title}`;
+          return `<button class="mgr-client-chip" onclick="switchClient('${cl.id}')"><strong>${esc(cl.name)}</strong> — <span style="color:#60a5fa;">${lbl}</span></button>`;
+        }).join("");
+      }
+
+      const row = document.getElementById("pipeline-row");
+      row.innerHTML = STEPS.map((s, idx) => {
+        const done = isStepComplete(c, idx);
+        const isCurrent = idx === currentStage;
+        const isViewing = idx === viewingIdx;
+        const stepDoneCount = s.checklist.filter((_, ci) => !!c.ticks[`${idx}-${ci}`]).length;
+
+        const dotColor =
+          s.type === "onboarder" ? "var(--blue)" :
+          s.type === "tech" ? "var(--amber)" : "var(--green)";
+        const chipCls =
+          s.chipType === "green" ? "chip-green" :
+          s.chipType === "blue" ? "chip-blue" : "chip-amber";
+
+        const stateCls = done ? "is-complete" : isCurrent ? "is-current" : "is-upcoming";
+        const viewCls = isViewing ? "is-viewing" : "";
+        const topBadge = done
+          ? `<span class="badge-done">✓ DONE</span>`
+          : isCurrent
+          ? `<span class="badge-work-now">▶ WORK NOW</span>`
+          : `<span class="badge-upcoming">Up Next</span>`;
+
+        return `
+          <button onclick="selectStep(${idx})" class="step-card ${s.type === "tech" && !isCurrent ? "dashed" : ""} ${stateCls} ${viewCls}">
+            <div>
+              <div class="step-top">
+                <span><span class="dot" style="background:${dotColor};"></span>Step ${s.num}</span>
+                ${topBadge}
+              </div>
+              <div class="step-title">${s.title}</div>
+              <div class="step-when">${s.when}</div>
+            </div>
+            <div class="step-foot">
+              ${s.milestoneChip
+                ? `<span class="milestone-chip ${chipCls}">${s.milestoneChip}</span>`
+                : `<span></span>`
+              }
+              <span style="font-weight:800;color:${done ? "#4ade80" : isCurrent ? "#60a5fa" : "var(--muted)"};">${stepDoneCount}/${s.checklist.length}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const s = STEPS[viewingIdx];
+      const stepDone = isStepComplete(c, viewingIdx);
+      const isCur = viewingIdx === currentStage;
+      const doneBoxes = s.checklist.filter((_, ci) => !!c.ticks[`${viewingIdx}-${ci}`]).length;
+      const missing = s.checklist.length - doneBoxes;
+
+      const detailPanel = document.getElementById("detail-panel");
+      detailPanel.className = "detail-card " + (isCur ? "current-border" : "");
+
+      const badgeHtml = stepDone
+        ? `<span class="role-badge role-done">✓ STEP ${s.num} COMPLETE (GREYED OUT)</span>`
+        : isCur
+        ? `<span class="role-badge role-current">▶ WORK ON THIS STAGE NOW · Step ${s.num} (${s.who})</span>`
+        : `<span class="role-badge role-upcoming">UPCOMING · Step ${s.num} (${s.who})</span>`;
+
+      detailPanel.innerHTML = `
+        <div class="detail-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            ${badgeHtml}
+            <strong style="font-size:16px;">${s.title}</strong>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:${stepDone ? "#4ade80" : "#fbbf24"};">
+            ${stepDone ? `All ${s.checklist.length}/${s.checklist.length} boxes ticked ✓` : `${missing} unticked box${missing > 1 ? "es" : ""} keeping Step ${s.num} open`}
+          </span>
+        </div>
+        <div class="detail-body">
+          <div>
+            <div class="checklist-title">Tick Every Box Below to Complete &amp; Grey Out Step ${s.num}:</div>
+            ${s.checklist.map((item, i) => {
+              const k = `${viewingIdx}-${i}`;
+              const checked = !!c.ticks[k];
+              return `
+                <label class="check-row ${checked ? "done" : ""}">
+                  <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTick('${k}')" />
+                  <span>${item}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+          <div class="side-notes">
+            <div class="alert-box alert-red">
+              <div class="alert-label">Watch Out / Blocker</div>
+              <div>${s.blocker}</div>
+            </div>
+            <div class="alert-box alert-amber">
+              <div class="alert-label">Prep Next</div>
+              <div>${s.prepNext}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderStep2Sheet();
+    }
+
+    switchClient(appState.activeClientId);
+  </script>
+</body>
+</html>
